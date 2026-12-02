@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lume24 - Tienda de Velas Aromáticas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #FAF7F2;
+            --bg-card: #FFFFFF;
+            --bg-soft: #F3ECE2;
+            --text-espresso: #2C241E;
+            --text-muted: #6E6259;
+            --accent-sage: #5A6B58;
+            --accent-sage-dark: #465444;
+            --accent-terracotta: #B86B4B;
+            --border-sand: #E6DDD0;
+            --shadow-soft: 0 10px 28px rgba(44, 36, 30, 0.06);
+            --shadow-hover: 0 14px 34px rgba(44, 36, 30, 0.11);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-cream);
+            color: var(--text-espresso);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(180deg, #F4EDE3 0%, var(--bg-cream) 100%);
+            border-bottom: 1px solid var(--border-sand);
+            padding: 2.75rem 1.5rem 2.25rem;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.4rem, 5vw, 3.4rem);
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            color: var(--text-espresso);
+            margin-bottom: 0.35rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            letter-spacing: 0.04em;
+        }
+
+        .btn-admin-toggle {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.5rem;
+            background-color: transparent;
+            color: var(--text-espresso);
+            border: 1px solid var(--border-sand);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-admin-toggle:hover {
+            background-color: var(--text-espresso);
+            color: #FFF;
+            border-color: var(--text-espresso);
+        }
+
+        /* BARRA DE BÚSQUEDA, FILTROS Y GUÍA DE AROMAS */
+        .barra-exploracion {
+            max-width: 1240px;
+            margin: 2rem auto 0;
+            padding: 1.15rem 1.25rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+
+        .fila-filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .buscador-wrap {
+            flex: 1 1 260px;
+            position: relative;
+        }
+
+        .buscador-wrap input {
+            width: 100%;
+            padding: 0.58rem 0.9rem;
+            border: 1px solid var(--border-sand);
+            border-radius: 10px;
+            background-color: var(--bg-cream);
+            color: var(--text-espresso);
+            font-family: inherit;
+            font-size: 0.88rem;
+        }
+
+        .buscador-wrap input:focus {
+            outline: none;
+            border-color: var(--accent-sage);
+        }
+
+        .filtros-categorias {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .btn-filtro {
+            background-color: var(--bg-cream);
+            color: var(--text-muted);
+            border: 1px solid var(--border-sand);
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-filtro:hover,
+        .btn-filtro.activo {
+            background-color: var(--accent-sage);
+            color: #FFF;
+            border-color: var(--accent-sage);
+        }
+
+        .guia-aromas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem 1.25rem;
+            padding-top: 0.7rem;
+            border-top: 1px dashed var(--border-sand);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .guia-aromas strong {
+            color: var(--text-espresso);
+        }
+
+        /* CONTENEDOR CATÁLOGO - FICHA HORIZONTAL ASIMÉTRICA */
+        .container {
+            max-width: 1240px;
+            margin: 1.5rem auto 2.5rem;
+            padding: 0 1.25rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.65rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 18px;
+            padding: 1.15rem;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            display: grid;
+            grid-template-columns: 185px 1fr;
+            grid-template-rows: auto auto 1fr auto;
+            column-gap: 1.2rem;
+            row-gap: 0.45rem;
+            align-items: start;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card img.icon {
+            grid-column: 1;
+            grid-row: 1 / 5;
+            width: 100%;
+            height: 235px;
+            object-fit: cover;
+            border-radius: 12px;
+            background-color: var(--bg-soft);
+            border: 1px solid var(--border-sand);
+            display: block;
+        }
+
+        .card h2 {
+            grid-column: 2;
+            grid-row: 1;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-espresso);
+            line-height: 1.15;
+            margin-bottom: 0.1rem;
+        }
+
+        .card .precio {
+            grid-column: 2;
+            grid-row: 2;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-terracotta);
+            margin-bottom: 0.35rem;
+        }
+
+        .card-controles {
+            grid-column: 2;
+            grid-row: 3;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem 0.7rem;
+        }
+
+        .campo-grupo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo-grupo.ancho-completo {
+            grid-column: 1 / -1;
+        }
+
+        .label-con-swatch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem;
+        }
+
+        .swatch-color {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 1px solid rgba(44, 36, 30, 0.25);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .card label {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+            letter-spacing: 0.02em;
+        }
+
+        .card select {
+            width: 100%;
+            padding: 0.44rem 0.6rem;
+            border: 1px solid var(--border-sand);
+            border-radius: 8px;
+            background-color: var(--bg-cream);
+            color: var(--text-espresso);
+            font-family: inherit;
+            font-size: 0.83rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .card select:focus {
+            border-color: var(--accent-sage);
+        }
+
+        .nota-aroma {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .card button {
+            grid-column: 2;
+            grid-row: 4;
+            margin-top: 0.55rem;
+            width: 100%;
+            padding: 0.62rem 1rem;
+            background-color: var(--accent-sage);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .card button:hover {
+            background-color: var(--accent-sage-dark);
+        }
+
+        .card button:active {
+            transform: scale(0.99);
+        }
+
+        /* SECCIÓN CARRITO */
+        .carrito-box {
+            max-width: 860px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .carrito-box h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.85rem;
+            margin-bottom: 1rem;
+            color: var(--text-espresso);
+            border-bottom: 1px solid var(--border-sand);
+            padding-bottom: 0.65rem;
+        }
+
+        #lista-carrito {
+            list-style: none;
+            margin-bottom: 1.25rem;
+        }
+
+        #lista-carrito li.vacio {
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 0.75rem 0;
+        }
+
+        .item-carrito {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed var(--border-sand);
+            font-size: 0.92rem;
+        }
+
+        .desglose-totales {
+            background-color: var(--bg-cream);
+            border: 1px solid var(--border-sand);
+            border-radius: 12px;
+            padding: 0.9rem 1.15rem;
+            margin-bottom: 1.35rem;
+            font-size: 0.9rem;
+        }
+
+        .desglose-fila {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-espresso);
+            display: flex;
+            justify-content: space-between;
+            padding-top: 0.45rem;
+            border-top: 1px solid var(--border-sand);
+            margin-top: 0.35rem;
+        }
+
+        .datos-cliente {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background-color: var(--bg-cream);
+            padding: 1.15rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-sand);
+        }
+
+        .datos-cliente label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .datos-cliente input,
+        .datos-cliente select {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border-sand);
+            border-radius: 8px;
+            background-color: #FFF;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-espresso);
+        }
+
+        .datos-cliente input:focus,
+        .datos-cliente select:focus {
+            outline: none;
+            border-color: var(--accent-sage);
+        }
+
+        .acciones-carrito {
+            display: flex;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-enviar {
+            background-color: var(--accent-sage);
+            color: #FFF;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-enviar:hover {
+            background-color: var(--accent-sage-dark);
+        }
+
+        .btn-vaciar {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-sand);
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-vaciar:hover {
+            background-color: var(--bg-soft);
+            color: var(--text-espresso);
+        }
+
+        .btn-quitar {
+            background-color: #F9EBE8;
+            color: #A63A2B;
+            border: 1px solid #EBD0CA;
+            padding: 0.35rem 0.7rem;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-quitar:hover {
+            background-color: #A63A2B;
+            color: #FFF;
+        }
+
+        /* PANEL ADMINISTRADOR */
+        .admin-panel {
+            max-width: 1180px;
+            margin: 3rem auto;
+            padding: 2rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border-sand);
+            padding-bottom: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .admin-header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.9rem;
+            color: var(--text-espresso);
+        }
+
+        .btn-cerrar-admin {
+            background-color: var(--text-espresso);
+            color: #FFF;
+            border: none;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .admin-sub {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* RESUMEN SEMANAL DE VENTAS Y GANANCIAS */
+        #resumen-ventas-admin {
+            background-color: var(--bg-cream);
+            border: 1px solid var(--border-sand);
+            border-radius: 14px;
+            padding: 1.4rem;
+            margin-bottom: 2rem;
+        }
+
+        #resumen-ventas-admin h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.45rem;
+            margin-bottom: 1rem;
+            color: var(--text-espresso);
+        }
+
+        #resumen-ventas-admin h4 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 1.35rem 0 0.75rem;
+            color: var(--text-espresso);
+        }
+
+        .metricas-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .metrica-card {
+            background-color: #FFF;
+            border: 1px solid var(--border-sand);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+        }
+
+        .metrica-card span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .metrica-card strong {
+            font-size: 1.4rem;
+            color: var(--accent-sage-dark);
+        }
+
+        .tabla-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .tabla-pedidos {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            background-color: #FFF;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .tabla-pedidos th {
+            background-color: var(--bg-soft);
+            color: var(--text-espresso);
+            font-weight: 700;
+            text-align: left;
+            padding: 0.75rem 0.9rem;
+            border-bottom: 1px solid var(--border-sand);
+        }
+
+        .tabla-pedidos td {
+            padding: 0.75rem 0.9rem;
+            border-bottom: 1px solid var(--border-sand);
+            vertical-align: top;
+        }
+
+        .estado-pendiente {
+            display: inline-block;
+            background-color: #FDF3E3;
+            color: #9C6214;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .estado-entregado {
+            display: inline-block;
+            background-color: #E7F2E6;
+            color: #2E662B;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .btn-estado {
+            background-color: var(--bg-soft);
+            color: var(--text-espresso);
+            border: 1px solid var(--border-sand);
+            padding: 0.35rem 0.65rem;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 0.3rem;
+        }
+
+        .btn-estado:hover {
+            background-color: var(--accent-sage);
+            color: #FFF;
+            border-color: var(--accent-sage);
+        }
+
+        /* MODAL LOGIN ADMIN */
+        .modal-fondo {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(44, 36, 30, 0.45);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+
+        .modal-caja {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-sand);
+            border-radius: 18px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 390px;
+            box-shadow: var(--shadow-hover);
+            text-align: center;
+        }
+
+        .modal-caja h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.7rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .modal-caja p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .modal-caja input {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border-sand);
+            border-radius: 9px;
+            background-color: var(--bg-cream);
+            font-family: inherit;
+            margin-bottom: 1.15rem;
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 0.65rem;
+            justify-content: center;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            border-top: 1px solid var(--border-sand);
+            margin-top: 4rem;
+            background-color: #F4EDE3;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 960px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .btn-admin-toggle {
+                position: static;
+                margin-top: 1rem;
+            }
+
+            .card {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+
+            .card img.icon {
+                grid-column: 1;
+                grid-row: 1;
+                height: 220px;
+            }
+
+            .card h2,
+            .card .precio,
+            .card-controles,
+            .card button {
+                grid-column: 1;
+                grid-row: auto;
+            }
+
+            .datos-cliente,
+            .metricas-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>LUME24</h1>
+    <p>Tienda de velas aromáticas artesanales</p>
+    <button class="btn-admin-toggle" onclick="abrirModalAdmin()">Panel Admin</button>
+</header>
+
+<!-- EXPLORACIÓN, BÚSQUEDA, FILTROS Y GUÍA DE AROMAS -->
+<section class="barra-exploracion" aria-label="Filtros y guía de aromas">
+    <div class="fila-filtros">
+        <div class="buscador-wrap">
+            <input type="text" id="buscador-velas" placeholder="Buscar vela por nombre (ej. Cruz, Pino, Ositos, Virgen)..." oninput="filtrarCatalogo()">
+        </div>
+        <div class="filtros-categorias" id="filtros-categorias">
+            <button type="button" class="btn-filtro activo" onclick="seleccionarCategoria('todas', this)">Todas (18)</button>
+            <button type="button" class="btn-filtro" onclick="seleccionarCategoria('floral', this)">Florales y Regalo</button>
+            <button type="button" class="btn-filtro" onclick="seleccionarCategoria('temporada', this)">Temporada y Pino</button>
+            <button type="button" class="btn-filtro" onclick="seleccionarCategoria('religioso', this)">Religiosos</button>
+        </div>
+    </div>
+    <div class="guia-aromas">
+        <span><strong>Lavanda:</strong> floral, suave y relajante</span>
+        <span><strong>Cítricos:</strong> fresco, limpio y energizante</span>
+        <span><strong>Canela:</strong> cálido, dulce y especiado</span>
+    </div>
+</section>
+
+<div class="container">
+
+    <div class="card" data-categoria="religioso">
+        <h2>Cruz Floral</h2>
+        <img src="cruz.jpeg" alt="Cruz Floral" class="icon">
+        <p class="precio">Precio: $10.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-1">Selecciona un aroma:</label>
+                <select id="aroma-1" onchange="actualizarAromaNota('aroma-1', 'nota-aroma-1')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-1">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-1" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-1" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-1" onchange="actualizarSwatchColor('color-1', 'swatch-1')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-1">Cantidad:</label>
+                <select id="cant-1">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Cruz Floral', 10.99, 'aroma-1', 'color-1', 'cant-1')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Canasta Floral</h2>
+        <img src="canasta.jpeg" alt="Canasta Floral" class="icon">
+        <p class="precio">Precio: $7.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-2">Selecciona un aroma:</label>
+                <select id="aroma-2" onchange="actualizarAromaNota('aroma-2', 'nota-aroma-2')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-2">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-2" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-2" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-2" onchange="actualizarSwatchColor('color-2', 'swatch-2')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-2">Cantidad:</label>
+                <select id="cant-2">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Canasta Floral', 7.99, 'aroma-2', 'color-2', 'cant-2')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Borrego</h2>
+        <img src="borrego.png" alt="Borrego" class="icon">
+        <p class="precio">Precio: $5.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-3">Selecciona un aroma:</label>
+                <select id="aroma-3" onchange="actualizarAromaNota('aroma-3', 'nota-aroma-3')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-3">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-3" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-3" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-3" onchange="actualizarSwatchColor('color-3', 'swatch-3')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-3">Cantidad:</label>
+                <select id="cant-3">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Borrego', 5.99, 'aroma-3', 'color-3', 'cant-3')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="religioso">
+        <h2>Virgen</h2>
+        <img src="virgen.png" alt="Virgen" class="icon">
+        <p class="precio">Precio: $8.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-4">Selecciona un aroma:</label>
+                <select id="aroma-4" onchange="actualizarAromaNota('aroma-4', 'nota-aroma-4')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-4">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-4" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-4" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-4" onchange="actualizarSwatchColor('color-4', 'swatch-4')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-4">Cantidad:</label>
+                <select id="cant-4">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Virgen', 8.99, 'aroma-4', 'color-4', 'cant-4')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Flor de Corazon</h2>
+        <img src="flor-corazon.jpeg" alt="Flor de Corazon" class="icon">
+        <p class="precio">Precio: $12.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-5">Selecciona un aroma:</label>
+                <select id="aroma-5" onchange="actualizarAromaNota('aroma-5', 'nota-aroma-5')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-5">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-5" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-5" style="background-color: #F4C2C2;"></span>
+                </label>
+                <select id="color-5" onchange="actualizarSwatchColor('color-5', 'swatch-5')">
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-5">Cantidad:</label>
+                <select id="cant-5">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Flor de Corazon', 12.99, 'aroma-5', 'color-5', 'cant-5')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="temporada">
+        <h2>Duo Pino y Cascanueces</h2>
+        <img src="pino-cascanueces.jpg" alt="Duo Pino y Cascanueces" class="icon">
+        <p class="precio">Precio: $6.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-6">Selecciona un aroma:</label>
+                <select id="aroma-6" onchange="actualizarAromaNota('aroma-6', 'nota-aroma-6')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-6">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-6" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-6" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-6" onchange="actualizarSwatchColor('color-6', 'swatch-6')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-6">Cantidad:</label>
+                <select id="cant-6">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Duo Pino y Cascanueces', 6.99, 'aroma-6', 'color-6', 'cant-6')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Flor de loto </h2>
+        <img src="baseCflor.jpg" alt="Flor de loto " class="icon">
+        <p class="precio">Precio: $6.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-7">Selecciona un aroma:</label>
+                <select id="aroma-7" onchange="actualizarAromaNota('aroma-7', 'nota-aroma-7')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-7">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-7" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-7" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-7" onchange="actualizarSwatchColor('color-7', 'swatch-7')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-7">Cantidad:</label>
+                <select id="cant-7">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Flor de loto ', 6.99, 'aroma-7', 'color-7', 'cant-7')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="temporada">
+        <h2>Pinitos</h2>
+        <img src="pinitos.jpeg" alt="Pinitos" class="icon">
+        <p class="precio">Precio: $9.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-8">Selecciona un aroma:</label>
+                <select id="aroma-8" onchange="actualizarAromaNota('aroma-8', 'nota-aroma-8')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-8">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-8" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-8" style="background-color: #C8A2C8;"></span>
+                </label>
+                <select id="color-8" onchange="actualizarSwatchColor('color-8', 'swatch-8')">
+                    <option value="Lila">Lila</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-8">Cantidad:</label>
+                <select id="cant-8">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Pinitos', 9.99, 'aroma-8', 'color-8', 'cant-8')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="religioso">
+        <h2>Sagrada Familia</h2>
+        <img src="familia.jpeg" alt="Sagrada Familia" class="icon">
+        <p class="precio">Precio: $7.50</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-9">Selecciona un aroma:</label>
+                <select id="aroma-9" onchange="actualizarAromaNota('aroma-9', 'nota-aroma-9')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-9">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-9" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-9" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-9" onchange="actualizarSwatchColor('color-9', 'swatch-9')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-9">Cantidad:</label>
+                <select id="cant-9">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Sagrada Familia', 7.50, 'aroma-9', 'color-9', 'cant-9')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="temporada">
+        <h2>Duo pino y reno</h2>
+        <img src="pinoreno2d.jpeg" alt="Duo pino y reno" class="icon">
+        <p class="precio">Precio: $6.50</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-10">Selecciona un aroma:</label>
+                <select id="aroma-10" onchange="actualizarAromaNota('aroma-10', 'nota-aroma-10')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-10">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-10" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-10" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-10" onchange="actualizarSwatchColor('color-10', 'swatch-10')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-10">Cantidad:</label>
+                <select id="cant-10">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Duo pino y reno', 6.50, 'aroma-10', 'color-10', 'cant-10')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="religioso">
+        <h2>San judas</h2>
+        <img src="sanjudas.jpeg" alt="San judas" class="icon">
+        <p class="precio">Precio: $5.50</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-11">Selecciona un aroma:</label>
+                <select id="aroma-11" onchange="actualizarAromaNota('aroma-11', 'nota-aroma-11')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-11">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-11" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-11" style="background-color: #C94A4A;"></span>
+                </label>
+                <select id="color-11" onchange="actualizarSwatchColor('color-11', 'swatch-11')">
+                    <option value="Rojo">Rojo</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-11">Cantidad:</label>
+                <select id="cant-11">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('San judas', 5.50, 'aroma-11', 'color-11', 'cant-11')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Margaritas</h2>
+        <img src="margaritas.jpeg" alt="Margaritas" class="icon">
+        <p class="precio">Precio: $15.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-12">Selecciona un aroma:</label>
+                <select id="aroma-12" onchange="actualizarAromaNota('aroma-12', 'nota-aroma-12')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-12">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-12" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-12" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-12" onchange="actualizarSwatchColor('color-12', 'swatch-12')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-12">Cantidad:</label>
+                <select id="cant-12">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Margaritas', 15.99, 'aroma-12', 'color-12', 'cant-12')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="temporada">
+        <h2>Dúo pino y esfera</h2>
+        <img src="pinoyesfera.jpeg" alt="Dúo pino y esfera" class="icon">
+        <p class="precio">Precio: $14.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-13">Selecciona un aroma:</label>
+                <select id="aroma-13" onchange="actualizarAromaNota('aroma-13', 'nota-aroma-13')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-13">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-13" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-13" style="background-color: #FFFFFF;"></span>
+                </label>
+                <select id="color-13" onchange="actualizarSwatchColor('color-13', 'swatch-13')">
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-13">Cantidad:</label>
+                <select id="cant-13">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Dúo pino y esfera', 14.99, 'aroma-13', 'color-13', 'cant-13')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="temporada">
+        <h2>Virgencitas</h2>
+        <img src="virgencitas.jpg" alt="Virgencitas" class="icon">
+        <p class="precio">Precio: $14.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-14">Selecciona un aroma:</label>
+                <select id="aroma-14" onchange="actualizarAromaNota('aroma-14', 'nota-aroma-14')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-14">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-14" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-14" style="background: linear-gradient(90deg, #C94A4A 50%, #FFFFFF 50%);"></span>
+                </label>
+                <select id="color-14" onchange="actualizarSwatchColor('color-14', 'swatch-14')">
+                    <option value="Rojo y Blanco">Rojo y Blanco</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-14">Cantidad:</label>
+                <select id="cant-14">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Virgencitas', 14.99, 'aroma-14', 'color-14', 'cant-14')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Ositos</h2>
+        <img src="Ositos.jpg" alt="Ositos" class="icon">
+        <p class="precio">Precio: $13.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-15">Selecciona un aroma:</label>
+                <select id="aroma-15" onchange="actualizarAromaNota('aroma-15', 'nota-aroma-15')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-15">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-15" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-15" style="background: linear-gradient(90deg, #FFFFFF 50%, #C94A4A 50%);"></span>
+                </label>
+                <select id="color-15" onchange="actualizarSwatchColor('color-15', 'swatch-15')">
+                    <option value="Blanco y Rojo">Blanco y Rojo</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-15">Cantidad:</label>
+                <select id="cant-15">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Ositos', 13.99, 'aroma-15', 'color-15', 'cant-15')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Ramo Tulipanes</h2>
+        <img src="ramo.jpeg" alt="Ramo tulipanes" class="icon">
+        <p class="precio">Precio: $16.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-16">Selecciona un aroma:</label>
+                <select id="aroma-16" onchange="actualizarAromaNota('aroma-16', 'nota-aroma-16')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-16">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-16" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-16" style="background-color: #C8A2C8;"></span>
+                </label>
+                <select id="color-16" onchange="actualizarSwatchColor('color-16', 'swatch-16')">
+                    <option value="Lila">Lila</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-16">Cantidad:</label>
+                <select id="cant-16">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Ramo Tulipanes', 16.99, 'aroma-16', 'color-16', 'cant-16')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2>Angel</h2>
+        <img src="angel.jpeg" alt="Angel" class="icon">
+        <p class="precio">Precio: $11.99</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-17">Selecciona un aroma:</label>
+                <select id="aroma-17" onchange="actualizarAromaNota('aroma-17', 'nota-aroma-17')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-17">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-17" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-17" style="background-color: #F4C2C2;"></span>
+                </label>
+                <select id="color-17" onchange="actualizarSwatchColor('color-17', 'swatch-17')">
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-17">Cantidad:</label>
+                <select id="cant-17">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Angel', 11.99, 'aroma-17', 'color-17', 'cant-17')">Comprar</button>
+    </div>
+
+    <div class="card" data-categoria="floral">
+        <h2> Rosas</h2>
+        <img src="rosas.jpeg" alt="Ositos de Rosas" class="icon">
+        <p class="precio">Precio: $9.50</p>
+        <div class="card-controles">
+            <div class="campo-grupo">
+                <label for="aroma-18">Selecciona un aroma:</label>
+                <select id="aroma-18" onchange="actualizarAromaNota('aroma-18', 'nota-aroma-18')">
+                    <option value="Lavanda">Lavanda</option>
+                    <option value="Cítricos">Cítricos</option>
+                    <option value="Canela">Canela</option>
+                </select>
+                <span class="nota-aroma" id="nota-aroma-18">Floral, suave y relajante</span>
+            </div>
+            <div class="campo-grupo">
+                <label for="color-18" class="label-con-swatch">
+                    <span>Color de la vela:</span>
+                    <span class="swatch-color" id="swatch-18" style="background-color: #F4C2C2;"></span>
+                </label>
+                <select id="color-18" onchange="actualizarSwatchColor('color-18', 'swatch-18')">
+                    <option value="Rosa Pastel">Rosa Pastel</option>
+                    <option value="Blanco">Blanco</option>
+                    <option value="Rojo">Rojo</option>
+                    <option value="Lila">Lila</option>
+                    <option value="Crema">Crema</option>
+                </select>
+            </div>
+            <div class="campo-grupo ancho-completo">
+                <label for="cant-18">Cantidad:</label>
+                <select id="cant-18">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="agregarCarrito('Ositos de Rosas', 9.50, 'aroma-18', 'color-18', 'cant-18')">Comprar</button>
+    </div>
+
+</div>
+
+<!-- LISTA DEL CARRITO -->
+<section class="carrito-box" id="seccion-carrito">
+    <h2>Carrito de Compras (<span id="contador-items">0</span>)</h2>
+    <ul id="lista-carrito">
+        <li class="vacio">Aún no agregas velas al carrito.</li>
+    </ul>
+
+    <div class="desglose-totales">
+        <div class="desglose-fila">
+            <span>Subtotal de velas:</span>
+            <span>$<span id="subtotal-pedido">0.00</span></span>
+        </div>
+        <div class="desglose-fila">
+            <span>Modalidad de entrega:</span>
+            <span><span id="etiqueta-entrega">Entrega local acordada</span> ($<span id="costo-envio">0.00</span>)</span>
+        </div>
+        <p class="total">
+            <span>Total a pagar:</span>
+            <span>$<span id="total-pedido">0.00</span></span>
+        </p>
+    </div>
+
+    <div class="datos-cliente">
+        <div>
+            <label for="nombre-cliente">Tu nombre:</label>
+            <input type="text" id="nombre-cliente" placeholder="Ej. María López">
+        </div>
+        <div>
+            <label for="telefono-cliente">Teléfono / WhatsApp:</label>
+            <input type="text" id="telefono-cliente" placeholder="Ej. 33 1234 5678">
+        </div>
+        <div>
+            <label for="modalidad-entrega">Entrega o envío:</label>
+            <select id="modalidad-entrega" onchange="mostrarCarrito()">
+                <option value="0.00">Entrega local acordada ($0.00)</option>
+                <option value="3.50">Envío estándar ($3.50)</option>
+            </select>
+        </div>
+        <div>
+            <label for="nota-regalo">Nota o dedicatoria (opcional):</label>
+            <input type="text" id="nota-regalo" placeholder="Ej. Es para regalo, poner tarjeta: ¡Felicidades!">
+        </div>
+    </div>
+
+    <div class="acciones-carrito">
+        <button class="btn-enviar" onclick="confirmarPedido()">Enviar Pedido</button>
+        <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar carrito</button>
+    </div>
+</section>
+
+<!-- PANEL ADMINISTRADOR DE PEDIDOS RECIBIDOS -->
+<section class="admin-panel" id="panel-admin" style="display: none;">
+    <div class="admin-header">
+        <h2>Panel de Administrador - Pedidos Recibidos</h2>
+        <button class="btn-cerrar-admin" onclick="cerrarAdmin()">Cerrar sesión Admin</button>
+    </div>
+    <p class="admin-sub">Aquí puedes ver los pedidos realizados por tus clientes:</p>
+
+    <!-- RESUMEN SEMANAL, INGRESOS, GANANCIAS Y CANTIDAD VENDIDA POR PRODUCTO -->
+    <div id="resumen-ventas-admin">
+        <h3>Resumen Semanal de Ventas y Ganancias</h3>
+        <div class="metricas-grid">
+            <div class="metrica-card">
+                <span>Ventas semanales (últimos 7 días)</span>
+                <strong id="admin-ventas-semanales">0</strong>
+            </div>
+            <div class="metrica-card">
+                <span>Dinero ingresado (últimos 7 días)</span>
+                <strong>$<span id="admin-dinero-ingresado">0.00</span></strong>
+            </div>
+            <div class="metrica-card">
+                <span>Ganancia estimada (últimos 7 días)</span>
+                <strong>$<span id="admin-ganancias">0.00</span></strong>
+            </div>
+        </div>
+
+        <h4>Cantidad vendida por producto (últimos 7 días)</h4>
+        <div class="tabla-responsive">
+            <table class="tabla-pedidos">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad vendida</th>
+                        <th>Dinero ingresado</th>
+                        <th>Ganancia estimada</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla-productos-admin">
+                    <tr>
+                        <td colspan="4" style="text-align:center;">Sin ventas en los últimos 7 días.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="tabla-responsive">
+        <table class="tabla-pedidos">
+            <thead>
+                <tr>
+                    <th># Pedido</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Detalle (Vela / Aroma / Color / Cant.)</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo-tabla-pedidos">
+                <tr>
+                    <td colspan="8" style="text-align:center;">No hay pedidos recibidos todavía.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- VENTANA DE ACCESO ADMIN -->
+<div class="modal-fondo" id="modal-login" style="display: none;">
+    <div class="modal-caja">
+        <h3>Acceso Administrador</h3>
+        <p>Ingresa la contraseña para ver los pedidos:</p>
+        <input type="password" id="clave-admin" placeholder="Contraseña (admin123)">
+        <div class="modal-botones">
+            <button class="btn-enviar" onclick="verificarAdmin()">Entrar</button>
+            <button class="btn-vaciar" onclick="cerrarModalLogin()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>LUME24 - Velas Aromáticas Artesanales</p>
+</footer>
+
+<script>
+    let carrito = [];
+    let pedidosRecibidos = JSON.parse(localStorage.getItem('lume24_pedidos')) || [];
+    let categoriaActiva = 'todas';
+
+    // Margen de ganancia estimado por defecto (50%)
+    const MARGEN_GANANCIA_ESTIMADO = 0.5;
+
+    const DESCRIPCION_AROMAS = {
+        'Lavanda': 'Floral, suave y relajante',
+        'Cítricos': 'Fresco, limpio y energizante',
+        'Canela': 'Cálido, dulce y especiado'
+    };
+
+    const ESTILO_COLORES = {
+        'Blanco': '#FFFFFF',
+        'Rosa Pastel': '#F4C2C2',
+        'Rojo': '#C94A4A',
+        'Lila': '#C8A2C8',
+        'Crema': '#F3E5AB',
+        'Rojo y Blanco': 'linear-gradient(90deg, #C94A4A 50%, #FFFFFF 50%)',
+        'Blanco y Rojo': 'linear-gradient(90deg, #FFFFFF 50%, #C94A4A 50%)'
+    };
+
+    function actualizarAromaNota(idSelect, idNota) {
+        const select = document.getElementById(idSelect);
+        const nota = document.getElementById(idNota);
+        if (select && nota) {
+            nota.textContent = DESCRIPCION_AROMAS[select.value] || '';
+        }
+    }
+
+    function actualizarSwatchColor(idSelect, idSwatch) {
+        const select = document.getElementById(idSelect);
+        const swatch = document.getElementById(idSwatch);
+        if (select && swatch) {
+            const valor = ESTILO_COLORES[select.value] || '#FFFFFF';
+            swatch.style.background = valor;
+        }
+    }
+
+    function seleccionarCategoria(categoria, boton) {
+        categoriaActiva = categoria;
+        document.querySelectorAll('#filtros-categorias .btn-filtro').forEach(btn => {
+            btn.classList.remove('activo');
+        });
+        if (boton) {
+            boton.classList.add('activo');
+        }
+        filtrarCatalogo();
+    }
+
+    function filtrarCatalogo() {
+        const texto = (document.getElementById('buscador-velas')?.value || '').toLowerCase().trim();
+        document.querySelectorAll('.container .card').forEach(card => {
+            const nombre = (card.querySelector('h2')?.textContent || '').toLowerCase();
+            const cat = card.getAttribute('data-categoria') || 'todas';
+            const coincideNombre = !texto || nombre.includes(texto);
+            const coincideCat = categoriaActiva === 'todas' || cat === categoriaActiva;
+            card.style.display = (coincideNombre && coincideCat) ? '' : 'none';
+        });
+    }
+
+    function agregarCarrito(nombre, precio, idAroma, idColor, idCantidad) {
+        const aroma = document.getElementById(idAroma).value;
+        const color = document.getElementById(idColor).value;
+        const cantidad = parseInt(document.getElementById(idCantidad).value);
+
+        carrito.push({ nombre, precio, aroma, color, cantidad });
+        mostrarCarrito();
+    }
+
+    function eliminarDelCarrito(indice) {
+        carrito.splice(indice, 1);
+        mostrarCarrito();
+    }
+
+    function obtenerTotalesCarrito() {
+        let subtotal = 0;
+        let totalPiezas = 0;
+        carrito.forEach(item => {
+            subtotal += item.precio * item.cantidad;
+            totalPiezas += item.cantidad;
+        });
+        const selectorEntrega = document.getElementById('modalidad-entrega');
+        const envio = carrito.length > 0 ? (parseFloat(selectorEntrega?.value) || 0) : 0;
+        const etiquetaEntrega = selectorEntrega?.selectedOptions[0]?.textContent.split(' ($')[0] || 'Entrega local acordada';
+        const total = subtotal + envio;
+        return { subtotal, envio, total, totalPiezas, etiquetaEntrega };
+    }
+
+    function mostrarCarrito() {
+        const lista = document.getElementById('lista-carrito');
+        const subtotalSpan = document.getElementById('subtotal-pedido');
+        const envioSpan = document.getElementById('costo-envio');
+        const etiquetaEntregaSpan = document.getElementById('etiqueta-entrega');
+        const totalSpan = document.getElementById('total-pedido');
+        const contadorSpan = document.getElementById('contador-items');
+
+        lista.innerHTML = '';
+
+        if (carrito.length === 0) {
+            lista.innerHTML = '<li class="vacio">Aún no agregas velas al carrito.</li>';
+            subtotalSpan.textContent = '0.00';
+            envioSpan.textContent = '0.00';
+            etiquetaEntregaSpan.textContent = 'Entrega local acordada';
+            totalSpan.textContent = '0.00';
+            contadorSpan.textContent = '0';
+            return;
+        }
+
+        carrito.forEach((item, index) => {
+            const subtotalItem = item.precio * item.cantidad;
+            const li = document.createElement('li');
+            li.className = 'item-carrito';
+            li.innerHTML = `
+                <span><strong>${item.cantidad}x ${item.nombre}</strong> — Aroma: ${item.aroma} | Color: ${item.color} ($${subtotalItem.toFixed(2)})</span>
+                <button class="btn-quitar" onclick="eliminarDelCarrito(${index})">Quitar</button>
+            `;
+            lista.appendChild(li);
+        });
+
+        const totales = obtenerTotalesCarrito();
+        subtotalSpan.textContent = totales.subtotal.toFixed(2);
+        envioSpan.textContent = totales.envio.toFixed(2);
+        etiquetaEntregaSpan.textContent = totales.etiquetaEntrega;
+        totalSpan.textContent = totales.total.toFixed(2);
+        contadorSpan.textContent = totales.totalPiezas;
+    }
+
+    function vaciarCarrito() {
+        carrito = [];
+        mostrarCarrito();
+    }
+
+    function confirmarPedido() {
+        if (carrito.length === 0) {
+            alert('Tu carrito está vacío. Agrega al menos una vela.');
+            return;
+        }
+
+        const cliente = document.getElementById('nombre-cliente').value.trim();
+        const telefono = document.getElementById('telefono-cliente').value.trim();
+        const notaRegalo = document.getElementById('nota-regalo').value.trim();
+
+        if (!cliente || !telefono) {
+            alert('Por favor escribe tu nombre y tu número de teléfono para registrar el pedido.');
+            return;
+        }
+
+        const totales = obtenerTotalesCarrito();
+
+        const nuevoPedido = {
+            id: pedidosRecibidos.length + 1,
+            fecha: new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }),
+            timestamp: Date.now(),
+            cliente: cliente,
+            telefono: telefono,
+            entrega: totales.etiquetaEntrega,
+            notaRegalo: notaRegalo,
+            productos: [...carrito],
+            total: totales.total.toFixed(2),
+            estado: 'Pendiente'
+        };
+
+        pedidosRecibidos.push(nuevoPedido);
+        localStorage.setItem('lume24_pedidos', JSON.stringify(pedidosRecibidos));
+
+        alert('¡Gracias ' + cliente + '! Tu pedido #' + nuevoPedido.id + ' fue enviado correctamente.');
+
+        carrito = [];
+        document.getElementById('nombre-cliente').value = '';
+        document.getElementById('telefono-cliente').value = '';
+        document.getElementById('nota-regalo').value = '';
+        mostrarCarrito();
+        renderizarTablaAdmin();
+    }
+
+    /* FUNCIONES DE ROL ADMINISTRADOR */
+    function abrirModalAdmin() {
+        const panel = document.getElementById('panel-admin');
+        if (panel.style.display === 'block') {
+            panel.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+        document.getElementById('modal-login').style.display = 'flex';
+        document.getElementById('clave-admin').value = '';
+    }
+
+    function cerrarModalLogin() {
+        document.getElementById('modal-login').style.display = 'none';
+    }
+
+    function verificarAdmin() {
+        const clave = document.getElementById('clave-admin').value;
+        if (clave === 'admin123') {
+            cerrarModalLogin();
+            const panel = document.getElementById('panel-admin');
+            panel.style.display = 'block';
+            renderizarTablaAdmin();
+            panel.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('Contraseña incorrecta. (Usa: admin123)');
+        }
+    }
+
+    function cerrarAdmin() {
+        document.getElementById('panel-admin').style.display = 'none';
+    }
+
+    function cambiarEstadoPedido(index) {
+        pedidosRecibidos[index].estado =
+            pedidosRecibidos[index].estado === 'Pendiente' ? 'Entregado' : 'Pendiente';
+        localStorage.setItem('lume24_pedidos', JSON.stringify(pedidosRecibidos));
+        renderizarTablaAdmin();
+    }
+
+    function eliminarPedidoAdmin(index) {
+        if (confirm('¿Seguro que deseas eliminar este pedido?')) {
+            pedidosRecibidos.splice(index, 1);
+            localStorage.setItem('lume24_pedidos', JSON.stringify(pedidosRecibidos));
+            renderizarTablaAdmin();
+        }
+    }
+
+    function esDeUltimaSemana(pedido) {
+        const sieteDiasMs = 7 * 24 * 60 * 60 * 1000;
+        if (pedido.timestamp) {
+            return (Date.now() - pedido.timestamp) <= sieteDiasMs;
+        }
+        return true;
+    }
+
+    function renderizarResumenVentasAdmin() {
+        const ventasSemanalSpan = document.getElementById('admin-ventas-semanales');
+        const dineroIngresadoSpan = document.getElementById('admin-dinero-ingresado');
+        const gananciasSpan = document.getElementById('admin-ganancias');
+        const tbodyProductos = document.getElementById('cuerpo-tabla-productos-admin');
+
+        const pedidosSemana = pedidosRecibidos.filter(esDeUltimaSemana);
+        const totalVentasSemanales = pedidosSemana.length;
+
+        let dineroIngresado = 0;
+        let gananciasTotales = 0;
+        const porProducto = {};
+
+        pedidosSemana.forEach(pedido => {
+            const totalPedido = parseFloat(pedido.total) || 0;
+            dineroIngresado += totalPedido;
+            gananciasTotales += totalPedido * MARGEN_GANANCIA_ESTIMADO;
+
+            if (Array.isArray(pedido.productos)) {
+                pedido.productos.forEach(prod => {
+                    const nombreProd = prod.nombre.trim();
+                    const cantProd = parseInt(prod.cantidad) || 0;
+                    const subtotalProd = (parseFloat(prod.precio) || 0) * cantProd;
+                    const gananciaProd = subtotalProd * MARGEN_GANANCIA_ESTIMADO;
+
+                    if (!porProducto[nombreProd]) {
+                        porProducto[nombreProd] = {
+                            cantidad: 0,
+                            ingresos: 0,
+                            ganancia: 0
+                        };
+                    }
+                    porProducto[nombreProd].cantidad += cantProd;
+                    porProducto[nombreProd].ingresos += subtotalProd;
+                    porProducto[nombreProd].ganancia += gananciaProd;
+                });
+            }
+        });
+
+        ventasSemanalSpan.textContent = totalVentasSemanales;
+        dineroIngresadoSpan.textContent = dineroIngresado.toFixed(2);
+        gananciasSpan.textContent = gananciasTotales.toFixed(2);
+
+        tbodyProductos.innerHTML = '';
+        const nombresProductos = Object.keys(porProducto);
+
+        if (nombresProductos.length === 0) {
+            tbodyProductos.innerHTML = '<tr><td colspan="4" style="text-align:center;">Sin ventas en los últimos 7 días.</td></tr>';
+            return;
+        }
+
+        nombresProductos.forEach(nombre => {
+            const datos = porProducto[nombre];
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${nombre}</td>
+                <td>${datos.cantidad}</td>
+                <td>$${datos.ingresos.toFixed(2)}</td>
+                <td>$${datos.ganancia.toFixed(2)}</td>
+            `;
+            tbodyProductos.appendChild(tr);
+        });
+    }
+
+    function renderizarTablaAdmin() {
+        renderizarResumenVentasAdmin();
+
+        const tbody = document.getElementById('cuerpo-tabla-pedidos');
+        tbody.innerHTML = '';
+
+        if (pedidosRecibidos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No hay pedidos recibidos todavía.</td></tr>';
+            return;
+        }
+
+        pedidosRecibidos.forEach((pedido, index) => {
+            const listaDetalles = pedido.productos
+                .map(p => `• ${p.cantidad}x ${p.nombre} (${p.aroma}, Color: ${p.color})`)
+                .join('<br>');
+
+            const extras = [];
+            if (pedido.entrega) extras.push(`<br><small>Entrega: ${pedido.entrega}</small>`);
+            if (pedido.notaRegalo) extras.push(`<br><small>Nota: ${pedido.notaRegalo}</small>`);
+
+            const claseEstado = pedido.estado === 'Pendiente' ? 'estado-pendiente' : 'estado-entregado';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>#${pedido.id}</td>
+                <td>${pedido.fecha}</td>
+                <td>${pedido.cliente}</td>
+                <td>${pedido.telefono}</td>
+                <td>${listaDetalles}${extras.join('')}</td>
+                <td><strong>$${pedido.total}</strong></td>
+                <td><span class="${claseEstado}">${pedido.estado}</span></td>
+                <td>
+                    <button class="btn-estado" onclick="cambiarEstadoPedido(${index})">Cambiar estado</button>
+                    <button class="btn-quitar" onclick="eliminarPedidoAdmin(${index})">Borrar</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+</script>
+
+</body>
+</html>
